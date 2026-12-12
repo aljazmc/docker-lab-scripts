@@ -864,6 +864,10 @@ def api(method, path, data=None, missing_ok=False):
     except urllib.error.HTTPError as error:
         if missing_ok and error.code == 404:
             return None
+        # a background job redirects to itself until it is done, for longer than urllib follows
+        if error.code == 302:
+            time.sleep(2)
+            return api("GET", error.headers["Location"].split("/api/1.0", 1)[1])
         sys.exit(f"{method} {path}: {error.code} {error.read().decode()}")
 
 
