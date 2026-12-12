@@ -1,169 +1,117 @@
 # docker-lab-scripts
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Bash](https://img.shields.io/badge/Bash-project.sh-4eaa25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Labs](https://img.shields.io/badge/labs-5-0a7bbb)](#labs)
-[![ShellCheck](https://img.shields.io/badge/ShellCheck-checked-4eaa25?logo=gnubash&logoColor=white)](https://www.shellcheck.net/)
-[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](CONTRIBUTING.md#commits)
 
-Monitoring labs in Docker that start with one command: Checkmk, Icinga,
-Prometheus, VictoriaMetrics and Zabbix, each watching a WordPress site, with
-Grafana. Nothing but Docker needs to be installed on the host.
-
-Each lab has its own directory. `./project.sh start` sets it up and runs it,
-`./project.sh clean` removes it.
-
-**Contents:** [Features](#features) · [Quick start](#quick-start) ·
-[Requirements](#requirements) · [Labs](#labs) · [Ports](#ports) ·
-[Structure](#structure) · [Troubleshooting](#troubleshooting) ·
-[Contributing](#contributing) · [License](#license)
-
-## Features
-
-- **Fully automated setup.** `./project.sh start` pulls the images, generates
-  `docker-compose.yml` and the configuration, installs WordPress and runs
-  everything.
-- **Nothing overwritten.** Existing files are kept, so you can change the
-  configuration and run `./project.sh start` again.
-- **Files owned by you.** On GNU/Linux the containers that write to your
-  directory run with your user and group id, so you can edit and delete what
-  they create.
-- **Simple cleanup.** `./project.sh clean` lists the files it is about to
-  remove and asks first.
+**Monitoring labs in Docker, one command each.** Every lab runs a WordPress site,
+watches it with Checkmk, Icinga, Prometheus, VictoriaMetrics or Zabbix, and shows
+it in Grafana. Start one to learn it, or a few to compare them. Your system needs
+nothing but Docker.
 
 ## Quick start
 
 ```sh
 git clone https://github.com/aljazmc/docker-lab-scripts.git
 cd docker-lab-scripts/zabbix-lab   # or any other lab
-./project.sh start                 # set it up and run it
-./project.sh clean                 # remove it, your own files in it too
+./project.sh start
+./project.sh traffic               # a few minutes of visits, to have something to see
 ```
 
-Each lab's `README.md` lists its URLs, credentials and further commands.
+Open Grafana on http://localhost:3000 and log in with the name of the lab,
+`zabbix-lab`, as both the user and the password. The dashboard of the site is
+already there.
 
 ## Requirements
 
-- **bash.** The labs are developed and tested on GNU/Linux.
-- **[Docker](https://docs.docker.com/engine/install/)** with the Compose
-  plugin, installed and running.
+Bash and [Docker](https://docs.docker.com/engine/install/) with the
+[Compose plugin](https://docs.docker.com/compose/install/linux/), running. The labs
+are developed on GNU/Linux.
 
 ## Labs
 
-| Lab | Stack | `./project.sh start` |
+Every lab has the same site and monitors WordPress, Apache and MariaDB. They differ
+in what does the monitoring:
+
+| Lab | Monitoring | Its address | User / password |
+| --- | --- | --- | --- |
+| [checkmk-lab](checkmk-lab/) | Checkmk | http://localhost:8081 | `cmkadmin` / `checkmk-lab` |
+| [icinga-lab](icinga-lab/) | Icinga, with InfluxDB | http://localhost:8081 | `icinga-lab` / `icinga-lab` |
+| [prometheus-lab](prometheus-lab/) | Prometheus and its exporters | http://localhost:9090 | none |
+| [victoriametrics-lab](victoriametrics-lab/) | VictoriaMetrics and Prometheus exporters | http://localhost:8428/vmui | none |
+| [zabbix-lab](zabbix-lab/) | Zabbix | http://localhost:8081 | `Admin` / `zabbix` |
+
+The other services are the same everywhere. `<lab>` is the name of the directory:
+
+| Service | Address | User / password |
 | --- | --- | --- |
-| [checkmk-lab](checkmk-lab/) | WordPress, Checkmk, Grafana | monitors WordPress, Apache and MariaDB |
-| [icinga-lab](icinga-lab/) | WordPress, Icinga, InfluxDB, Grafana | monitors WordPress, Apache and MariaDB |
-| [prometheus-lab](prometheus-lab/) | WordPress, Prometheus, exporters, Grafana | monitors WordPress, Apache and MariaDB |
-| [victoriametrics-lab](victoriametrics-lab/) | WordPress, VictoriaMetrics, exporters, Grafana | monitors WordPress, Apache and MariaDB |
-| [zabbix-lab](zabbix-lab/) | WordPress, Zabbix, Grafana | monitors WordPress, Apache and MariaDB |
+| WordPress | http://localhost | `<lab>` / `<lab>` |
+| Grafana | http://localhost:3000 | `<lab>` / `<lab>` |
+| phpMyAdmin | http://localhost:8080 | `root` / `<lab>` |
 
-## Ports
+> [!WARNING]
+> These passwords are easy to guess. The labs are for your own computer, not for a
+> server on the internet.
 
-The labs publish their services on `localhost`:
+## Usage
 
-| Service | Port |
+Run the commands in the directory of the lab.
+
+| Command | What it does |
 | --- | --- |
-| WordPress | 80 |
-| phpMyAdmin | 8080 |
-| Grafana | 3000 |
-| Monitoring | 8081 (Checkmk, Icinga, Zabbix), 8428 (VictoriaMetrics), 9090 (Prometheus) |
-
-As they share these ports, only one of them runs at a time. To run another one
-next to it, give it ports of its own, four in a row from `PORT_BASE` on:
-
-```sh
-PORT_BASE=9000 ./project.sh start   # 9000 to 9003
-```
-
-## Structure
-
-Each lab directory contains:
-
-- `project.sh`: generates `docker-compose.yml` and the configuration, then
-  starts the lab. Its argument is the function to run: `start`, `clean`, and
-  others such as `traffic` where the lab's `README.md` mentions them.
-- `README.md`: describes what `start` does, the generated files, the services
-  and the license of the main project.
-
-The labs use prebuilt images only, so there is no `Dockerfile`. Everything
-else in a lab directory is generated and ignored by git.
+| `./project.sh start` | installs the site, sets up the monitoring and runs everything |
+| `./project.sh traffic` | visits the site for a few minutes, to fill the graphs |
+| `./project.sh clean` | removes the lab, after asking |
 
 > [!CAUTION]
-> `./project.sh clean` removes **your own files too**:
->
-> - all files in the lab directory except `project.sh` and `README.md`
-> - the lab's containers, networks, volumes (with the databases) and images,
->   with `docker compose down -v --rmi all --remove-orphans`
->
-> It lists the files and asks first; `./project.sh clean --force` does not ask.
-> Other Docker projects keep their containers and volumes, but images they
-> share with the lab are removed as well.
-
-## Troubleshooting
-
-### Starting
-
-**`Compose plugin is not installed`, or `docker: unknown command: docker compose`.**
-Install the [Compose plugin](https://docs.docker.com/compose/install/linux/)
-and check it with `docker compose version`. The old `docker-compose` command
-is not enough.
-
-**`permission denied while trying to connect to the docker API`.** Your user
-may not use Docker. Add it to the `docker` group and log in again, see
-[Docker's post-installation steps](https://docs.docker.com/engine/install/linux-postinstall/).
-
-**`failed to connect to the docker API`.** Docker is not running. Start it,
-e.g. with `sudo systemctl start docker`.
-
-**`Usage: ./project.sh {start|clean|traffic}`.** The function is missing or
-misspelled. The usage lists the ones of the lab.
-
-**`start` stopped halfway.** It ends at the first error, which is the last
-message. Solve that and run `./project.sh start` again. It keeps existing
-files; `./project.sh clean` removes them, to start over.
+> `./project.sh clean` removes **your own files and databases too**: everything in
+> the directory of the lab except `project.sh` and `README.md`,
+> and its containers, volumes and images. It lists the files and asks first, unless
+> you add `--force`. Images that other projects share, such as `mariadb`, go as
+> well; Docker downloads them again when needed.
 
 ### Ports
 
-**`Bind for 0.0.0.0:80 failed: port is already allocated`.** Another
-lab or program uses the port. Stop the other lab with
-`docker compose stop` in its directory, or start this one on ports of its own:
+They all share these ports, so run one at a time, or give the next one ports of
+its own, four in a row from `PORT_BASE` on:
 
 ```sh
-PORT_BASE=9000 ./project.sh start
+PORT_BASE=9000 ./project.sh start   # WordPress, phpMyAdmin, Grafana and the monitoring on 9000 to 9003
 ```
 
-**`PORT_BASE must be a number from 1024 to 65532`.** Choose a number in that
-range: the labs use four ports in a row.
+`docker-compose.yml` remembers the ports, so you need `PORT_BASE` only the first
+time.
 
-**`docker-compose.yml was made with the default ports, not with PORT_BASE=9000`**
-(or with another `PORT_BASE`). The ports are set when `docker-compose.yml` is
-generated. Leave `PORT_BASE` out to go on with the ones it has.
-`./project.sh clean` lets you start over with others, but removes your files
-and databases too.
+## How it works
 
-### Cleaning
+A lab is a directory with a `project.sh` and a `README.md`. Git ignores the rest.
+`start`:
 
-**`clean removes the files of the current directory, so run it in the one of project.sh`.**
-Change to the directory of the lab first; nothing was removed.
+1. writes `docker-compose.yml` and the configuration in `config/`
+2. starts the containers, all from ready-made images of pinned versions
+3. installs WordPress with a few sample posts
+4. connects the monitoring to the site, and Grafana to the monitoring
 
-**`Nothing removed: run ./project.sh clean --force`.** Without a terminal, as
-in a script, `clean` can't ask you. `--force` removes everything without
-asking.
+It never overwrites the configuration, so change it and run `start` again. The
+`README.md` of each lab tells what is monitored and how.
 
-**An image of another project is gone after `clean`.** It removes all images
-the lab uses, also shared ones such as `mariadb` or `wordpress`.
-Docker pulls them again when they are needed, but images you built yourself
-have to be built again.
+## Troubleshooting
 
-## Contributing
+`start` stops at the first error, so the last message is the one to solve. Then
+run `./project.sh start` again.
 
-Bug reports, ideas and pull requests are welcome, see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+| What you see | What to do |
+| --- | --- |
+| `Compose plugin is not installed` or `unknown command: docker compose` | Install the [Compose plugin](https://docs.docker.com/compose/install/linux/). The old `docker-compose` is not enough. |
+| `permission denied while trying to connect to the docker API` | Add yourself to the `docker` group and log in again, see [Docker's guide](https://docs.docker.com/engine/install/linux-postinstall/). |
+| `failed to connect to the docker API` | Start Docker, such as with `sudo systemctl start docker`. |
+| `port is already allocated` | Stop what uses the port, or choose others with `PORT_BASE`, see [Ports](#ports). |
+| `PORT_BASE must be a number from 1024 to 65532` | Choose a number in that range. |
+| `docker-compose.yml was made with …, not with PORT_BASE=…` | The ports are set on the first start. Leave `PORT_BASE` out to keep them, or `clean` and start over. |
+| `Nothing removed: run ./project.sh clean --force` | Without a terminal, `clean` can't ask you. `--force` removes everything without asking. |
 
 ## License
 
-The scripts are licensed under the [MIT License](LICENSE). The labs download
-and run third-party software under its own licenses, which each lab's
-`README.md` lists.
+The scripts are under the [MIT License](LICENSE). The software they download has
+licenses of its own, listed in the `README.md` of each lab.
