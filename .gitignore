@@ -1,0 +1,19 @@
+## Everything a lab generates is ignored,
+## only the files that define the lab are tracked.
+
+/checkmk-lab/*
+/icinga-lab/*
+/prometheus-lab/*
+/victoriametrics-lab/*
+/zabbix-lab/*
+
+!checkmk-lab/project.sh
+!checkmk-lab/README.md
+!icinga-lab/project.sh
+!icinga-lab/README.md
+!prometheus-lab/project.sh
+!prometheus-lab/README.md
+!victoriametrics-lab/project.sh
+!victoriametrics-lab/README.md
+!zabbix-lab/project.sh
+!zabbix-lab/README.md
