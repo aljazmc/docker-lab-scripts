@@ -9,9 +9,9 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.4
-WORDPRESS_VERSION=7.1.5
-WPCLI_VERSION=2.12.0
+PHP_VERSION=8.6
+WORDPRESS_VERSION=7.2.0
+WPCLI_VERSION=3.0.1
 
 ## Functions
 
@@ -105,16 +105,16 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     apache-exporter:
-        image: bitnami/apache-exporter@sha256:069f78d197331df1c3b0b47f1a6892805e8573178666570b19a1135e6d3f170c
+        image: bitnami/apache-exporter@sha256:7fae7c722c693c21b1a46481c967220855cb4621762a7e2f884a1f70ea02ff9a
         command: [ --scrape_uri=http://wordpress/server-status?auto ]
         depends_on:
             - wordpress
 
     blackbox-exporter:
-        image: prom/blackbox-exporter:v0.29.1
+        image: prom/blackbox-exporter:v0.30.0
 
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -129,7 +129,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             retries: 30
 
     grafana:
-        image: grafana/grafana:13.2.6
+        image: grafana/grafana:13.4.0
         volumes:
             - grafana_data:/var/lib/grafana
             - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -165,7 +165,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
                 condition: service_healthy
 
     prometheus:
-        image: prom/prometheus:v3.16.0
+        image: prom/prometheus:v3.17.0
         volumes:
             - prometheus_data:/prometheus
             - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
