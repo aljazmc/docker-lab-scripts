@@ -9,9 +9,9 @@ PROJECT_UID=$(id -u)
 PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
-PHP_VERSION=8.4.28
-WORDPRESS_VERSION=7.1.5
-WPCLI_VERSION=2.12.0
+PHP_VERSION=8.6.0
+WORDPRESS_VERSION=7.2.0
+WPCLI_VERSION=3.0.1
 ZABBIX_VERSION=8.0.0
 
 ## Functions
@@ -106,7 +106,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -121,7 +121,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             retries: 30
 
     grafana:
-        image: grafana/grafana:13.2.6
+        image: grafana/grafana:13.4.0
         volumes:
             - grafana_data:/var/lib/grafana
             - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -131,7 +131,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             GF_SECURITY_ADMIN_PASSWORD: $PROJECT_NAME
             GF_SERVER_ROOT_URL:         http://localhost:$GRAFANA_PORT
             GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/wordpress.json
-            GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.12.0
+            GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.13.0
         ports:
             - $GRAFANA_PORT:3000
         depends_on:
@@ -236,7 +236,7 @@ ${PORT_BASE:+        ## WordPress calls itself by its URL, so Apache listens on 
                 condition: service_healthy
 
     zabbix-setup:
-        image: php:$PHP_VERSION-cli-alpine3.24
+        image: php:$PHP_VERSION-cli-alpine3.25
         command: [ php, /setup/setup.php ]
         volumes:
             - ./config/zabbix:/setup:ro
