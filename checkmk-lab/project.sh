@@ -10,9 +10,9 @@ PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
 CHECKMK_VERSION=2.5.0p23
-PHP_VERSION=8.4.28
-WORDPRESS_VERSION=7.1.5
-WPCLI_VERSION=2.12.0
+PHP_VERSION=8.6.0
+WORDPRESS_VERSION=7.2.0
+WPCLI_VERSION=3.0.1
 
 ## Functions
 
@@ -139,7 +139,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
         profiles: [ tools ]
 
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -154,7 +154,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             retries: 30
 
     grafana:
-        image: grafana/grafana:13.2.6
+        image: grafana/grafana:13.4.0
         volumes:
             - grafana_data:/var/lib/grafana
             - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
