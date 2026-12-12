@@ -12,9 +12,9 @@ PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2
 ICINGA_VERSION=2.16.7
 ICINGADB_VERSION=1.6.0
 ICINGAWEB_VERSION=2.14.1
-PHP_VERSION=8.4.28
-WORDPRESS_VERSION=7.1.5
-WPCLI_VERSION=2.12.0
+PHP_VERSION=8.6.0
+WORDPRESS_VERSION=7.2.0
+WPCLI_VERSION=3.0.1
 
 ## Functions
 
@@ -108,7 +108,7 @@ compose() {
 ${PORT_BASE:+## PORT_BASE=$PORT_BASE
 }services:
     database:
-        image: mariadb:11.8.9-ubi
+        image: mariadb:13.1.2-ubi
         volumes:
             - db_data:/var/lib/mysql
         environment:
@@ -123,7 +123,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             retries: 30
 
     grafana:
-        image: grafana/grafana:13.2.6
+        image: grafana/grafana:13.4.0
         volumes:
             - grafana_data:/var/lib/grafana
             - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -162,7 +162,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
                 condition: service_healthy
 
     icinga-db:
-        image: mariadb:11.8.10
+        image: mariadb:13.1.2
         volumes:
             - icinga_db_data:/var/lib/mysql
             - ./config/icinga-db:/docker-entrypoint-initdb.d:ro
@@ -178,7 +178,7 @@ ${PORT_BASE:+## PORT_BASE=$PORT_BASE
             retries: 30
 
     icinga-redis:
-        image: redis:8.8.6-alpine
+        image: redis:8.12.2-alpine
         healthcheck:
             test: [ CMD, redis-cli, ping ]
             interval: 5s

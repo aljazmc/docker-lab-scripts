@@ -30,7 +30,7 @@ To run it next to another environment, choose other ports with `PORT_BASE=9000 .
 Icinga consists of several services:
 
 - `icinga`: Icinga 2 (`ICINGA_VERSION` in `project.sh`), which runs the checks
-- `icinga-redis`, `icingadb` and `icinga-db`: pass on the results and keep them, in a MariaDB 11.8 of their own
+- `icinga-redis`, `icingadb` and `icinga-db`: pass on the results and keep them, in a MariaDB of their own
 - `icinga-web`: the web interface, which can also send commands, e.g. *Check Now*
 - `influxdb`: InfluxDB 2, where Icinga 2 writes the performance data for Grafana
 
