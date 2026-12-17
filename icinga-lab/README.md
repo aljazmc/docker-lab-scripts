@@ -7,7 +7,7 @@ Monitoring lab: a WordPress site monitored with [Icinga](https://icinga.com) and
 ```sh
 ./project.sh start     # install WordPress, start the monitoring and Grafana
 ./project.sh traffic   # request WordPress pages for a few minutes, to have something to look at
-./project.sh clean     # remove the containers, images, volumes and all files here; asks first, unless called with --force
+./project.sh clean     # remove the containers, images, volumes and all files here
 ```
 
 `<name>` is the name of the directory that contains `project.sh`, e.g. `icinga-lab` (`PROJECT_NAME` in `project.sh`).

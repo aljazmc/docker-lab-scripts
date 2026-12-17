@@ -67,9 +67,9 @@ Run the commands in the directory of the lab.
 > [!CAUTION]
 > `./project.sh clean` removes **your own files and databases too**: everything in
 > the directory of the lab except `project.sh` and `README.md`,
-> and its containers, volumes and images. It lists the files and asks first, unless
-> you add `--force`. Images that other projects share, such as `mariadb`, go as
-> well; Docker downloads them again when needed.
+> and its containers, volumes and images. It doesn't ask first. Images that other
+> projects share, such as `mariadb`, go as well; Docker downloads them again when
+> needed.
 
 ### Ports
 
@@ -109,7 +109,6 @@ run `./project.sh start` again.
 | `port is already allocated` | Stop what uses the port, or choose others with `PORT_BASE`, see [Ports](#ports). |
 | `PORT_BASE must be a number from 1024 to 65532` | Choose a number in that range. |
 | `docker-compose.yml was made with …, not with PORT_BASE=…` | The ports are set on the first start. Leave `PORT_BASE` out to keep them, or `clean` and start over. |
-| `Nothing removed: run ./project.sh clean --force` | Without a terminal, `clean` can't ask you. `--force` removes everything without asking. |
 
 ## License
 
