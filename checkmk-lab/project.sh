@@ -10,7 +10,7 @@ PROJECT_GID=$(id -g)
 PROJECT_GROUPS=$({ id -G; stat -c %g /dev/dri/* /dev/kvm /dev/snd/* || true; } 2>/dev/null | tr ' ' '\n' | sort -un \
     | sed "/^0\?$/d; /^$PROJECT_GID$/d" | sed 's/.*/\\n\\1    - "&"/' | tr -d '\n') ## your groups and those of the GPU, KVM and sound devices, as group_add lines for composehack
 CHECKMK_VERSION=2.5.0p24
-PHP_VERSION=8.6.0
+PHP_VERSION=8.6.1
 WORDPRESS_VERSION=7.2.0
 WPCLI_VERSION=3.0.1
 
