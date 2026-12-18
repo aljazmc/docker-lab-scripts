@@ -19,7 +19,7 @@ Monitoring lab: a WordPress site monitored with [Zabbix](https://www.zabbix.com)
 | Zabbix     | http://localhost:8081 | `Admin` / `zabbix`  |
 | phpMyAdmin | http://localhost:8080 | `root` / `<name>`   |
 
-To run it next to another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000, phpMyAdmin on 9001, Grafana on 9002 and Zabbix on 9003. `docker-compose.yml` keeps them, so you need `PORT_BASE` only the first time.
+To run it alongside another environment, choose other ports with `PORT_BASE=9000 ./project.sh start`: the site on 9000, phpMyAdmin on 9001, Grafana on 9002 and Zabbix on 9003. `docker-compose.yml` records them, so `PORT_BASE` is needed only on the first start.
 
 `./project.sh start`:
 
