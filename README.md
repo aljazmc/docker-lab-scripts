@@ -62,7 +62,7 @@ Run the commands in the directory of the lab.
 | --- | --- |
 | `./project.sh start` | installs the site, sets up the monitoring and runs everything |
 | `./project.sh traffic` | visits the site for a few minutes, to fill the graphs |
-| `./project.sh clean` | removes the lab, after asking |
+| `./project.sh clean` | removes the lab, without asking |
 
 > [!CAUTION]
 > `./project.sh clean` removes **your own files and databases too**: everything in
